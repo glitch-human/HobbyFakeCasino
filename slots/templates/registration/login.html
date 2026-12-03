@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Hobby Slots</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f0f17; color: #eee; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .box { background: #15151f; padding: 32px; border-radius: 12px; border: 1px solid #333; text-align: center; width: 300px; }
+    input { width: 100%; padding: 10px; margin: 8px 0 16px; border-radius: 6px; border: 1px solid #444; background: #111; color: white; box-sizing: border-box; }
+    button { width: 100%; padding: 10px; background: linear-gradient(180deg, #ffcc00, #ff9900); border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    p { color: #f87171; font-size: 14px; min-height: 20px; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>🎰 Hobby Slots</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="text" name="username" placeholder="Username" required autofocus>
+      <input type="password" name="password" placeholder="Password" required>
+      <p>{{ form.errors }}</p>
+      <button type="submit">Log In</button>
+    </form>
+  </div>
+</body>
+</html>

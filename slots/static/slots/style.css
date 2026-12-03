@@ -1,0 +1,106 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: radial-gradient(circle at top, #1a1a2e, #0f0f17);
+  color: #eee;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+.app { width: 100%; max-width: 560px; }
+h1 { margin: 0 0 4px; text-align: center; }
+.disclaimer { text-align: center; font-size: 12px; opacity: 0.6; margin-bottom: 20px; }
+
+input {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #111;
+  color: #eee;
+  width: 100px;
+}
+button {
+  padding: 8px 24px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(180deg, #ffcc00, #ff9900);
+  color: #111;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 16px;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #15151f;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.machine {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 24px;
+  background: #0a0a12;
+  border-radius: 16px;
+  border: 2px solid #2a2a3a;
+  margin-bottom: 20px;
+}
+.reel {
+  font-size: 64px;
+  text-align: center;
+  background: #1a1a26;
+  border-radius: 12px;
+  padding: 20px 0;
+  transition: transform 0.1s;
+}
+.reel.spinning { animation: shake 0.1s linear infinite; }
+@keyframes shake {
+  0% { transform: translateY(-4px); }
+  50% { transform: translateY(4px); }
+  100% { transform: translateY(-4px); }
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.message {
+  text-align: center;
+  min-height: 32px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+.message.win { color: #4ade80; }
+.message.lose { color: #f87171; }
+
+h2 { font-size: 18px; margin-bottom: 12px; }
+#history { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+#history li {
+  padding: 8px 12px;
+  background: #15151f;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+@keyframes winFlash {
+  0% { box-shadow: 0 0 0px #4ade80; border-color: #4ade80; }
+  50% { box-shadow: 0 0 30px #4ade80; border-color: #4ade80; }
+  100% { box-shadow: 0 0 0px #4ade80; border-color: #2a2a3a; }
+}
+
+.machine.win-flash {
+  animation: winFlash 1s ease-out;
+}

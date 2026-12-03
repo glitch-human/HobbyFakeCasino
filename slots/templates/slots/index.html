@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hobby Slots</title>
+  <link rel="stylesheet" href="{% static 'slots/style.css' %}">
+</head>
+<body>
+  <div class="app">
+    <h1>🎰 Hobby Slots</h1>
+    <p class="disclaimer">Play money only. No real gambling.</p>
+
+    <div class="hud">
+      <span>👤 <b>{{ user.username }}</b></span>
+      <span>💰 <b id="balance">{{ balance }}</b></span>
+      <button id="bonus-btn" style="padding: 4px 8px; font-size: 12px; background: #4ade80; color: #000;">🎁 Claim Bonus</button>
+      <a href="{% url 'logout' %}" style="color: #ff9900; text-decoration: none; font-size: 14px;">Logout</a>
+    </div>
+
+    <div class="machine">
+      <div class="reel" id="r0">❓</div>
+      <div class="reel" id="r1">❓</div>
+      <div class="reel" id="r2">❓</div>
+    </div>
+
+    <div class="controls">
+      <label>Bet: <input id="bet" type="number" value="10" min="1" step="1"></label>
+      <button id="spin-btn">SPIN</button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <h2>Recent spins</h2>
+    <ul id="history">
+      {% for b in recent_bets %}
+        <li>
+          <span>{{ b.result }} — bet {{ b.bet_amount }}</span>
+          <span style="color: {% if b.win_amount %}#4ade80{% else %}#666{% endif %};">
+            {% if b.win_amount %}+{{ b.win_amount }}{% else %}0{% endif %}
+          </span>
+        </li>
+      {% empty %}
+        <li style="justify-content: center; color: #666;">No spins yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <script src="{% static 'slots/slots.js' %}"></script>
+</body>
+</html>
