@@ -13,7 +13,23 @@
   >
   <meta charset="UTF-8">
   <title>DV CASINO - Lobby</title>
+
+  <meta name="description" content="DV Casino - The first fake casino that gives a fuck. Play Slots, Crash, Plinko, and Mines with virtual money. 100% RTP Originals.">
+  <meta name="keywords" content="casino, slots, crash, plinko, mines, free casino, fake casino, provably fair, originals">
+  <meta property="og:title" content="DV Casino - Play Free Originals">
+  <meta property="og:description" content="Play the purest form of gambling. No real money.">
+  <meta property="og:type" content="website">
+
   <link rel="stylesheet" href="{% static 'slots/style.css' %}">
+
+    <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-WZC2L9FL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'GTM-WZC2L9FL');
+  </script>
 </head>
 <body class="lobby-body">
 
@@ -37,9 +53,6 @@
       <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
     </div>
   </nav>
-
-  <!-- HERO BANNER -->
-<!-- HERO BANNER -->
 
 <!-- CASINO BACKGROUND -->
 <div class="casino-lobby-background">
@@ -125,5 +138,12 @@
 
     </div>
 </div>
+<footer style="margin-top: 60px; padding: 40px; text-align: center; border-top: 1px solid #2a2a3a; background: #0a0a12;">
+  <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 10px;">
+    <a href="{% url 'privacy' %}" style="color: #888; text-decoration: none; font-size: 14px; hover: color: white;">Privacy Policy</a>
+    <a href="{% url 'terms' %}" style="color: #888; text-decoration: none; font-size: 14px;">Terms of Service</a>
+  </div>
+  <p style="color: #555; font-size: 12px; margin: 0;">© 2026 DV Casino. This is a play-money educational project. No real gambling is permitted.</p>
+</footer>
 </body>
 </html>

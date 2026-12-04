@@ -25,4 +25,6 @@ urlpatterns = [
     path('api/mines/', views.api_mines, name='api_mines'),
     path('api/mines-cashout/', views.mines_cashout, name='mines_cashout'),
     path('daily-bonus/', views.daily_bonus, name='daily_bonus'),
+    path('privacy/', views.privacy_policy, name='privacy'),
+    path('terms/', views.terms_of_service, name='terms'),
 ]

@@ -453,3 +453,9 @@ def get_chat(request):
     data = [{'user': m.user.username, 'message': m.message, 'time': m.created_at.strftime("%H:%M")} for m in
             reversed(messages)]
     return JsonResponse({'messages': data})
+
+def privacy_policy(request):
+    return render(request, 'slots/privacy.html')
+
+def terms_of_service(request):
+    return render(request, 'slots/terms.html')
