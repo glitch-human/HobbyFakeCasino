@@ -1,17 +1,9 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link
-    rel="icon"
-    type="image/png"
-    href="{% static 'slots/images/dv-casino-logo.png' %}"
-  >
-  <link
-    rel="apple-touch-icon"
-    href="{% static 'slots/images/dv-casino-logo.png' %}"
-  >
+  <link rel="icon" type="image/png" href="{% static 'slots/images/dv-casino-logo.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'slots/images/dv-casino-logo.png' %}">
   <meta charset="UTF-8">
   <title>DV CASINO - Mines</title>
   <link rel="stylesheet" href="{% static 'slots/style.css' %}">
@@ -126,6 +118,7 @@
     initBoard();
 
     $('start-btn').onclick = () => {
+      SoundFX.click();
       document.querySelectorAll('.tile').forEach(t => {
         t.className = 'tile';
         t.textContent = '';
@@ -173,12 +166,14 @@
         if (!res.ok || data.error) throw new Error(data.error || 'Request failed');
 
         if (data.hit_mine) {
+          SoundFX.lose();
           tile.className = 'tile revealed bomb';
           tile.textContent = '💣';
           $('message').textContent = 'BOOM! You hit a mine.';
           $('message').style.color = '#f87171';
           endGame();
         } else {
+          SoundFX.win();
           tile.className = 'tile revealed gem';
           tile.textContent = '💎';
           gemsFound++;
@@ -206,6 +201,8 @@
 
     async function cashout() {
       if (!gameActive || gemsFound === 0) return;
+
+      SoundFX.cashout();
 
       try {
         const res = await fetch('/api/mines-cashout/', {
@@ -240,5 +237,6 @@
       $('cashout-btn').style.display = 'none';
     }
   </script>
+  <script src="{% static 'slots/sounds.js' %}"></script>
 </body>
 </html>

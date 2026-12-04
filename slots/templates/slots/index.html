@@ -241,6 +241,7 @@
       handle.classList.add('pulled');
       setTimeout(() => handle.classList.remove('pulled'), 300);
 
+      SoundFX.spin();
       try {
         const res = await fetch('/api/spin/', {
           method: 'POST',
@@ -258,10 +259,12 @@
         $('balance').textContent = data.balance;
 
         if (data.win > 0) {
+          SoundFX.win();
           $('message').textContent = `WIN +${data.win} (x${data.multiplier})`;
           $('message').style.color = '#4ade80';
           $('machine').classList.add('win-flash');
         } else {
+          SoundFX.lose();
           $('message').textContent = 'No win. Try again.';
           $('message').style.color = '#f87171';
         }
@@ -313,5 +316,6 @@
       });
     }
   </script>
+<script src="{% static 'slots/sounds.js' %}"></script>
 </body>
 </html>

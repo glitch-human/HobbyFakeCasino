@@ -2,15 +2,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link
-    rel="icon"
-    type="image/png"
-    href="{% static 'slots/images/dv-casino-logo.png' %}"
-  >
-  <link
-    rel="apple-touch-icon"
-    href="{% static 'slots/images/dv-casino-logo.png' %}"
-  >
+  <link rel="icon" type="image/png" href="{% static 'slots/images/dv-casino-logo.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'slots/images/dv-casino-logo.png' %}">
   <meta charset="UTF-8">
   <title>DV CASINO - Crash</title>
   <link rel="stylesheet" href="{% static 'slots/style.css' %}">
@@ -171,6 +164,7 @@
     $('action-btn').onclick = async () => {
       if (isPlaying && !isCashedOut) {
         isCashedOut = true;
+        SoundFX.cashout();
         $('action-btn').textContent = 'Cashing out...';
         $('action-btn').className = 'action-btn-crash btn-disabled';
         try {
@@ -191,6 +185,7 @@
       const balanceText = $('balance').textContent.replace(/,/g, '');
       if (bet > parseInt(balanceText)) return alert('Insufficient balance');
 
+      SoundFX.click();
       $('action-btn').className = 'action-btn-crash btn-disabled';
       $('action-btn').textContent = 'Waiting...';
       $('status-msg').textContent = '';
@@ -236,6 +231,13 @@
       $('multiplier-text').style.color = '#f87171';
       $('status-text').style.display = 'block';
       drawGraph(crashPoint);
+
+      if (!isCashedOut) {
+          SoundFX.lose();
+      } else {
+          SoundFX.win();
+      }
+
       const badge = document.createElement('div');
       badge.className = 'history-badge ' + (crashPoint < 2 ? 'lost' : '');
       badge.textContent = crashPoint.toFixed(2) + 'x';
@@ -255,6 +257,19 @@
       $('multiplier-text').style.color = 'white';
       ctx.clearRect(0, 0, width, height);
     }
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.repeat) {
+        const btn = $('action-btn');
+        if (isPlaying && !isCashedOut) {
+          e.preventDefault();
+          btn.click();
+        } else if (!isPlaying) {
+          e.preventDefault();
+          btn.click();
+        }
+      }
+    });
   </script>
+  <script src="{% static 'slots/sounds.js' %}"></script>
 </body>
 </html>
