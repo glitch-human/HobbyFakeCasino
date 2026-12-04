@@ -134,6 +134,9 @@ if 'DATABASE_URL' in os.environ:
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+LOGIN_REDIRECT_URL = 'lobby'
+LOGOUT_REDIRECT_URL = 'login'
+
 # WhiteNoise compression
 STORAGES = {
     "default": {

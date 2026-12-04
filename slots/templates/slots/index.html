@@ -1,51 +1,317 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link
+    rel="icon"
+    type="image/png"
+    href="{% static 'slots/images/dv-casino-logo.png' %}"
+  >
+  <link
+    rel="apple-touch-icon"
+    href="{% static 'slots/images/dv-casino-logo.png' %}"
+  >
   <meta charset="UTF-8">
-  <title>Hobby Slots</title>
+  <title>DV CASINO Slots</title>
   <link rel="stylesheet" href="{% static 'slots/style.css' %}">
+  <style>
+    .machine-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 48px auto 34px;
+      position: relative;
+    }
+
+    .machine-body {
+      background: linear-gradient(180deg, #57402a 0%, #241b18 13%, #17151d 58%, #090910 100%);
+      padding: 30px;
+      border-radius: 20px;
+      border: 5px solid #c69b48;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.8), 0 0 0 5px #392715, 0 0 0 8px #d4ae62, 0 22px 55px rgba(0,0,0,0.75);
+      display: flex;
+      gap: 15px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .machine-body::after {
+      content: '';
+      position: absolute;
+      top: 30px; left: 30px; right: 30px; bottom: 30px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 40%);
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .reel-window {
+      width: 100px;
+      height: 120px;
+      overflow: hidden;
+      background: linear-gradient(180deg,#fff9e8,#e8dfc9);
+      border-radius: 8px;
+      border: 3px solid #c59b4e;
+      position: relative;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+      z-index: 15;
+    }
+
+    .reel-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .symbol {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      color: black;
+      text-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+    }
+
+    .handle-base {
+      width: 40px;
+      height: 80px;
+      background: linear-gradient(90deg, #080808, #b78a3e, #20150d);
+      border-radius: 0 20px 20px 0;
+      margin-left: -10px;
+      z-index: 5;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .handle-arm {
+      width: 16px;
+      height: 120px;
+      background: linear-gradient(90deg, #777, #f8e6b4, #777);
+      border-radius: 8px;
+      position: absolute;
+      top: 10px;
+      transform-origin: top center;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .handle-knob {
+      width: 40px;
+      height: 40px;
+      background: radial-gradient(circle at 30% 30%, #ffdf86, #b51e24 58%, #510b10);
+      border-radius: 50%;
+      position: absolute;
+      bottom: -20px;
+      left: -12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+    }
+
+    .machine-body::before {
+      content:'★  DV SLOTS  ★';
+      position:absolute;
+      top:-43px;
+      left:0;
+      right:0;
+      text-align:center;
+      color:#f4d28a;
+      font-weight:900;
+      letter-spacing:5px;
+      text-shadow:0 2px 8px #000;
+    }
+
+    .reel-window::after {
+      content:'';
+      position:absolute;
+      left:0;
+      right:0;
+      top:50%;
+      height:2px;
+      background:rgba(191,142,58,.65);
+      pointer-events:none;
+    }
+
+    .machine-wrapper { padding-right:34px; }
+    .handle-base { cursor:pointer; box-shadow:inset 0 0 12px #000,5px 8px 14px rgba(0,0,0,.5); }
+    .handle-knob { border:2px solid #f1cf82; }
+
+    .handle-arm.pulled {
+      transform: rotate(28deg) translateY(16px);
+    }
+
+    .win-flash {
+      animation: winFlash 1s ease-out;
+    }
+
+    @keyframes winFlash {
+      0% { box-shadow: 0 0 0px #4ade80; border-color: #4ade80; }
+      50% { box-shadow: 0 0 60px #4ade80; border-color: #4ade80; }
+      100% { box-shadow: inset 0 0 30px rgba(0,0,0,0.8); border-color: #444; }
+    }
+
+    @media (max-width:560px) {
+      .machine-body { padding:18px 12px; gap:8px; }
+      .reel-window { width:clamp(72px,24vw,100px); height:112px; }
+      .symbol { height:112px; font-size:52px; }
+      .machine-wrapper { transform:scale(.94); margin:28px auto 16px; }
+      .handle-base { transform:scale(.85); transform-origin:left center; }
+    }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <h1>🎰 Hobby Slots</h1>
-    <p class="disclaimer">Play money only. No real gambling.</p>
+  <div class="app" style="padding-top: 20px;">
+    <a href="{% url 'lobby' %}" style="text-decoration: none; color: #ffcc00; display: block; text-align: center; margin-bottom: 10px; font-weight: bold;">← Back to Lobby</a>
+    <h1 style="text-align: center; margin-bottom: 0;">◤DV CASINO</h1>
 
-    <div class="hud">
+    <div class="hud" style="max-width: 400px; margin: 10px auto 20px; background: transparent; border: none;">
       <span>👤 <b>{{ user.username }}</b></span>
       <span>💰 <b id="balance">{{ balance }}</b></span>
-      <button id="bonus-btn" style="padding: 4px 8px; font-size: 12px; background: #4ade80; color: #000;">🎁 Claim Bonus</button>
       <a href="{% url 'logout' %}" style="color: #ff9900; text-decoration: none; font-size: 14px;">Logout</a>
     </div>
 
-    <div class="machine">
-      <div class="reel" id="r0">❓</div>
-      <div class="reel" id="r1">❓</div>
-      <div class="reel" id="r2">❓</div>
+    <div class="machine-wrapper">
+      <div class="machine-body" id="machine">
+        <div class="reel-window"><div class="reel-strip" id="reel0"></div></div>
+        <div class="reel-window"><div class="reel-strip" id="reel1"></div></div>
+        <div class="reel-window"><div class="reel-strip" id="reel2"></div></div>
+      </div>
+
+      <div class="handle-base">
+        <div class="handle-arm" id="handle-arm">
+          <div class="handle-knob"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="controls">
-      <label>Bet: <input id="bet" type="number" value="10" min="1" step="1"></label>
-      <button id="spin-btn">SPIN</button>
+    <div class="controls" style="justify-content: center; margin-bottom: 20px; display: flex; gap: 10px;">
+      <label style="background: #1a1a26; padding: 10px 15px; border-radius: 8px; border: 1px solid #333;">
+        Bet: <input id="bet" type="number" value="10" min="1" step="1" style="width: 80px; background: transparent; border: none; color: white; font-size: 16px; font-weight: bold; outline: none;">
+      </label>
+      <button id="spin-btn" style="font-size: 18px; padding: 10px 40px; border-radius: 8px; background: #ffcc00; color: #000; border: none; font-weight: bold; cursor: pointer;">SPIN</button>
     </div>
 
-    <div id="message" class="message"></div>
+    <div id="message" class="message" style="text-align: center; font-size: 24px; font-weight: bold; min-height: 40px;"></div>
 
-    <h2>Recent spins</h2>
-    <ul id="history">
+    <h2 style="text-align: center; margin-top: 20px;">Recent spins</h2>
+    <ul id="history" style="max-width: 400px; margin: 0 auto; list-style: none; padding: 0;">
       {% for b in recent_bets %}
-        <li>
+        <li style="display: flex; justify-content: space-between; padding: 10px; background: #15151f; margin-bottom: 5px; border-radius: 8px;">
           <span>{{ b.result }} — bet {{ b.bet_amount }}</span>
           <span style="color: {% if b.win_amount %}#4ade80{% else %}#666{% endif %};">
             {% if b.win_amount %}+{{ b.win_amount }}{% else %}0{% endif %}
           </span>
         </li>
-      {% empty %}
-        <li style="justify-content: center; color: #666;">No spins yet.</li>
       {% endfor %}
     </ul>
   </div>
 
-  <script src="{% static 'slots/slots.js' %}"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    function getCookie(n) {
+      const m = document.cookie.match('(^|;)\\s*' + n + '\\s*=\\s*([^;]+)');
+      return m ? m.pop() : '';
+    }
+
+    function initReels() {
+      const symbols = ['🍒','🍋','🔔','💎','7️⃣','🍀'];
+      for(let i=0; i<3; i++) {
+        let html = '';
+        for(let j=0; j<3; j++) {
+          html += `<div class="symbol">${symbols[Math.floor(Math.random()*symbols.length)]}</div>`;
+        }
+        $(`reel${i}`).innerHTML = html;
+      }
+    }
+    initReels();
+
+    $('spin-btn').onclick = async () => {
+      const bet = parseInt($('bet').value, 10);
+      const balance = parseInt($('balance').textContent, 10);
+
+      if (!Number.isInteger(bet) || bet < 1) return alert('Enter a valid bet');
+      if (bet > balance) return alert('Insufficient balance');
+
+      $('spin-btn').disabled = true;
+      $('message').textContent = '';
+      $('machine').classList.remove('win-flash');
+
+      const handle = $('handle-arm');
+      handle.classList.add('pulled');
+      setTimeout(() => handle.classList.remove('pulled'), 300);
+
+      try {
+        const res = await fetch('/api/spin/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({ bet })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || 'Spin failed');
+
+        await animateReels(data.strips, data.result);
+        $('balance').textContent = data.balance;
+
+        if (data.win > 0) {
+          $('message').textContent = `WIN +${data.win} (x${data.multiplier})`;
+          $('message').style.color = '#4ade80';
+          $('machine').classList.add('win-flash');
+        } else {
+          $('message').textContent = 'No win. Try again.';
+          $('message').style.color = '#f87171';
+        }
+
+        addHistoryRow(data.result, bet, data.win);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        $('spin-btn').disabled = false;
+      }
+    };
+
+    function addHistoryRow(result, bet, win) {
+      const ul = $('history');
+      const li = document.createElement('li');
+      li.style.cssText = "display: flex; justify-content: space-between; padding: 10px; background: #15151f; margin-bottom: 5px; border-radius: 8px;";
+      li.innerHTML = `
+        <span>${result.join(' ')} — bet ${bet}</span>
+        <span style="color: ${win > 0 ? '#4ade80' : '#666'};">${win > 0 ? '+' + win : '0'}</span>
+      `;
+      ul.prepend(li);
+      if (ul.children.length > 10) ul.lastChild.remove();
+    }
+
+    function animateReels(strips, finalResult) {
+      return new Promise(resolve => {
+        const symbolHeight = 120;
+
+        for (let i = 0; i < 3; i++) {
+          const reel = $(`reel${i}`);
+          reel.innerHTML = strips[i].map(sym => `<div class="symbol">${sym}</div>`).join('');
+
+          reel.style.transition = 'none';
+          reel.style.transform = 'translateY(0)';
+          void reel.offsetWidth;
+
+          setTimeout(() => {
+            const totalDistance = (strips[i].length - 1) * symbolHeight;
+            const duration = 1.5 + (i * 0.5);
+
+            reel.style.transition = `transform ${duration}s cubic-bezier(0.1, 0.7, 0.1, 1)`;
+            reel.style.transform = `translateY(-${totalDistance}px)`;
+
+            if (i === 2) {
+              setTimeout(resolve, duration * 1000);
+            }
+          }, 50);
+        }
+      });
+    }
+  </script>
 </body>
 </html>

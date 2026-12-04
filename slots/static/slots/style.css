@@ -1,106 +1,734 @@
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  background: radial-gradient(circle at top, #1a1a2e, #0f0f17);
-  color: #eee;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  padding: 24px;
+
+* {
+    box-sizing: border-box;
 }
-.app { width: 100%; max-width: 560px; }
-h1 { margin: 0 0 4px; text-align: center; }
-.disclaimer { text-align: center; font-size: 12px; opacity: 0.6; margin-bottom: 20px; }
+
+:root {
+    --bg: #0f0f17;
+    --panel: #15151f;
+    --panel-light: #1a1a26;
+    --border: #2a2a3a;
+    --gold: #ffcc00;
+    --gold-dark: #ff9900;
+    --green: #4ade80;
+    --red: #f87171;
+    --purple: #a855ff;
+}
+
+/* GLOBAL */
+
+html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at top, #1a1a2e, var(--bg));
+    color: #eee;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+}
+
+.app {
+    width: 100%;
+    max-width: 560px;
+}
+
+h1 {
+    margin: 0 0 4px;
+    text-align: center;
+}
+
+h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+/* INPUTS */
 
 input {
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid #333;
-  background: #111;
-  color: #eee;
-  width: 100px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: #111;
+    color: #eee;
+    width: 100px;
 }
+
 button {
-  padding: 8px 24px;
-  border-radius: 8px;
-  border: none;
-  background: linear-gradient(180deg, #ffcc00, #ff9900);
-  color: #111;
-  font-weight: bold;
-  cursor: pointer;
-  font-size: 16px;
+    padding: 8px 24px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+    color: #111;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
 }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.disclaimer {
+    text-align: center;
+    font-size: 12px;
+    opacity: .6;
+    margin-bottom: 20px;
+}
+
+/* SLOT MACHINE */
 
 .hud {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px;
-  background: #15151f;
-  border-radius: 12px;
-  margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--panel);
+    border-radius: 12px;
+    margin-bottom: 20px;
 }
 
 .machine {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  padding: 24px;
-  background: #0a0a12;
-  border-radius: 16px;
-  border: 2px solid #2a2a3a;
-  margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 24px;
+    background: #0a0a12;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    margin-bottom: 20px;
 }
+
 .reel {
-  font-size: 64px;
-  text-align: center;
-  background: #1a1a26;
-  border-radius: 12px;
-  padding: 20px 0;
-  transition: transform 0.1s;
+    font-size: 64px;
+    text-align: center;
+    background: var(--panel-light);
+    border-radius: 12px;
+    padding: 20px 0;
+    transition: transform .1s;
 }
-.reel.spinning { animation: shake 0.1s linear infinite; }
+
+.reel.spinning {
+    animation: shake .1s linear infinite;
+}
+
 @keyframes shake {
-  0% { transform: translateY(-4px); }
-  50% { transform: translateY(4px); }
-  100% { transform: translateY(-4px); }
+    0% { transform: translateY(-4px); }
+    50% { transform: translateY(4px); }
+    100% { transform: translateY(-4px); }
 }
 
 .controls {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 20px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
 }
-.message {
-  text-align: center;
-  min-height: 32px;
-  font-weight: bold;
-  margin-bottom: 20px;
-}
-.message.win { color: #4ade80; }
-.message.lose { color: #f87171; }
 
-h2 { font-size: 18px; margin-bottom: 12px; }
-#history { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.message {
+    text-align: center;
+    min-height: 32px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.message.win {
+    color: var(--green);
+}
+
+.message.lose {
+    color: var(--red);
+}
+
+#history {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+}
+
 #history li {
-  padding: 8px 12px;
-  background: #15151f;
-  border-radius: 8px;
-  margin-bottom: 6px;
-  display: flex;
-  justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
 }
 
 @keyframes winFlash {
-  0% { box-shadow: 0 0 0px #4ade80; border-color: #4ade80; }
-  50% { box-shadow: 0 0 30px #4ade80; border-color: #4ade80; }
-  100% { box-shadow: 0 0 0px #4ade80; border-color: #2a2a3a; }
+    0% {
+        box-shadow: 0 0 0 var(--green);
+        border-color: var(--green);
+    }
+    50% {
+        box-shadow: 0 0 30px var(--green);
+        border-color: var(--green);
+    }
+    100% {
+        box-shadow: 0 0 0 var(--green);
+        border-color: var(--border);
+    }
 }
 
 .machine.win-flash {
-  animation: winFlash 1s ease-out;
+    animation: winFlash 1s ease-out;
+}
+
+/* =================================
+   DV CASINO LOBBY
+================================= */
+
+body.lobby-body {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    background-color: #05020d;
+    background-image: none;
+}
+
+/* NAVIGATION */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    width: 100%;
+    background: rgba(5, 0, 18, 0.95);
+    border-bottom: 1px solid #6d16ff;
+    position: relative;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+}
+
+.topbar .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    text-decoration: none;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.dv-logo {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--purple);
+    box-shadow:
+        0 0 8px #8b2bff,
+        0 0 20px rgba(139, 43, 255, 0.6);
+}
+
+.topbar .links a {
+    color: #888;
+    text-decoration: none;
+    margin: 0 16px;
+    font-weight: 600;
+    font-size: 15px;
+    transition: color .2s;
+}
+
+.topbar .links a:hover,
+.topbar .links a.active {
+    color: #b65cff;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.user-info .balance {
+    background: var(--panel-light);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+.logout-btn {
+    color: var(--red);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* =================================
+   FULL CASINO BANNER
+   Original image: 1617 x 941
+================================= */
+
+.casino-background {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #05020d;
+}
+
+.casino-background img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1617 / 941;
+    object-fit: contain;
+    object-position: center;
+}
+
+/* BANNER BADGES */
+
+.casino-background .badges {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    text-align: center;
+    z-index: 2;
+}
+
+.badges span {
+    display: inline-block;
+    background: rgba(25, 15, 45, 0.85);
+    color: var(--gold);
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 4px;
+    text-transform: uppercase;
+    border: 1px solid rgba(168, 85, 255, .5);
+}
+
+/* =================================
+   GAME CONTAINERS
+================================= */
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.section-title {
+    font-size: 24px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--purple);
+    padding-left: 12px;
+}
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.game-card {
+    background: rgba(13, 5, 30, 0.95);
+    border-radius: 12px;
+    padding: 20px;
+    text-decoration: none;
+    color: white;
+    border: 1px solid rgba(139, 43, 255, 0.55);
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s, border-color .2s;
+    backdrop-filter: blur(8px);
+}
+
+.game-card.playable:hover {
+    transform: translateY(-4px);
+    border-color: var(--purple);
+    box-shadow: 0 0 24px rgba(139, 43, 255, 0.4);
+}
+
+.game-img {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.game-info h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.game-info p {
+    margin: 0;
+    font-size: 12px;
+    color: #888;
+}
+
+.game-card.locked {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.lock {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--border);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: bold;
+    color: #aaa;
+}
+
+/* =================================
+   GAME PAGES
+================================= */
+
+.game-body {
+    display: block;
+    background: var(--bg);
+    min-height: 100vh;
+}
+
+.game-container {
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.game-panel {
+    background: var(--panel);
+    padding: 40px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    width: 100%;
+    max-width: 500px;
+}
+
+.dice-result {
+    text-align: center;
+    font-size: 64px;
+    font-weight: bold;
+    color: #fff;
+    margin: 20px 0;
+    background: #0a0a12;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #333;
+    font-family: monospace;
+}
+
+.dice-slider-container {
+    margin: 30px 0;
+}
+
+.dice-slider {
+    width: 100%;
+    cursor: pointer;
+}
+
+.dice-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: #888;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.dice-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.toggle-btn {
+    flex: 1;
+    padding: 12px;
+    background: var(--panel-light);
+    border: 1px solid #333;
+    color: #888;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.toggle-btn.active {
+    background: var(--gold);
+    color: #000;
+    border-color: var(--gold);
+}
+
+.bet-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.bet-controls input {
+    width: 120px;
+    font-size: 16px;
+    text-align: center;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 12px;
+    font-size: 18px;
+}
+
+/* =================================
+   PLINKO
+================================= */
+
+#plinko-canvas {
+    width: 100%;
+    max-width: 600px;
+    height: 500px;
+    margin: 0 auto;
+    display: block;
+    background: radial-gradient(
+        ellipse at top,
+        #17172a 0%,
+        #090911 75%
+    );
+    border-radius: 14px;
+    border: 1px solid #39394d;
+    box-shadow:
+        inset 0 0 35px rgba(120, 80, 255, .08),
+        0 10px 35px rgba(0, 0, 0, .3);
+}
+
+.multipliers {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 600px;
+    margin: 10px auto 20px;
+    gap: 3px;
+}
+
+.multipliers span {
+    flex: 1;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: #aaa;
+    background: #20202c;
+    border: 1px solid #343446;
+    border-radius: 5px;
+    padding: 7px 1px;
+}
+
+.plinko-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.plinko-controls select {
+    padding: 11px;
+    border-radius: 7px;
+    background: #111;
+    color: white;
+    border: 1px solid #333;
+}
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 650px) {
+    .topbar {
+        padding: 14px 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .topbar .logo {
+        font-size: 19px;
+    }
+
+    .topbar .links a {
+        margin: 0 6px;
+        font-size: 13px;
+    }
+
+    .game-panel {
+        padding: 20px;
+    }
+
+    .game-container {
+        padding: 20px 10px;
+    }
+
+    #plinko-canvas {
+        height: 440px;
+    }
+
+    .multipliers span {
+        font-size: 8px;
+        padding: 6px 0;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .dv-logo {
+        width: 42px;
+        height: 42px;
+    }
+
+    .topbar .logo {
+        font-size: 17px;
+        gap: 8px;
+    }
+
+    .casino-background .badges span {
+        font-size: 9px;
+        padding: 5px 8px;
+        margin: 2px;
+    }
+}
+
+@media (max-width: 380px) {
+    .casino-background .badges span {
+        font-size: 8px;
+        padding: 4px 6px;
+        margin: 1px;
+    }
+
+    .game-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* FINAL CASINO BANNER FIX */
+
+body.lobby-body .casino-background {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    height: auto;
+    overflow: hidden;
+    background: #05020d;
+    position: relative;
+}
+
+body.lobby-body .casino-background img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+body.lobby-body .casino-background .badges {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    width: 100%;
+}
+
+/* FULL CASINO BACKGROUND WITH GAMES ON TOP */
+
+body.lobby-body {
+    margin: 0;
+    padding: 0;
+    display: block;
+    background: #05020d;
+}
+
+/* Background wrapper */
+.casino-lobby-background {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* Actual background image */
+.casino-bg-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    z-index: -1;
+}
+
+/* Content above background */
+.casino-overlay {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    background: rgba(5, 0, 18, 0.20);
+}
+
+/* Badges */
+.casino-overlay .badges {
+    text-align: center;
+    padding: 300px 15px 20px;
+}
+
+/* Game container */
+.casino-overlay .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+}
+
+/* Transparent game cards */
+.casino-overlay .game-card {
+    background: rgba(13, 5, 30, 0.82);
+    border: 1px solid rgba(168, 85, 255, 0.65);
+    backdrop-filter: blur(8px);
+    position: relative;
+    z-index: 2;
+}
+
+.casino-overlay .game-card:hover {
+    border-color: #c084fc;
+    box-shadow: 0 0 25px rgba(139, 43, 255, 0.5);
+    transform: translateY(-4px);
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+    .casino-overlay .badges {
+        padding-top: 25px;
+    }
+
+    .casino-overlay .container {
+        padding: 20px 15px 40px;
+    }
+
+    .casino-bg-image {
+        object-position: center top;
+    }
 }

@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link
+    rel="icon"
+    type="image/png"
+    href="{% static 'slots/images/dv-casino-logo.png' %}"
+  >
+  <link
+    rel="apple-touch-icon"
+    href="{% static 'slots/images/dv-casino-logo.png' %}"
+  >
+  <meta charset="UTF-8">
+  <title>DV CASINO - Lobby</title>
+  <link rel="stylesheet" href="{% static 'slots/style.css' %}">
+</head>
+<body class="lobby-body">
+
+  <!-- TOP BAR -->
+  <nav class="topbar">
+    <a href="{% url 'lobby' %}" class="logo">
+        <img
+            src="{% static 'slots/images/dv-casino-logo.png' %}"
+            alt="DV Casino"
+            class="dv-logo"
+        >
+        <span>DV CASINO</span>
+    </a>
+    <div class="links">
+      <a href="{% url 'slots_game' %}" class="active">Casino</a>
+      <a href="#">Sports</a>
+      <a href="#">Arena</a>
+    </div>
+    <div class="user-info">
+      <span class="balance">💰 {{ balance }}</span>
+      <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+    </div>
+  </nav>
+
+  <!-- HERO BANNER -->
+<!-- HERO BANNER -->
+
+<!-- CASINO BACKGROUND -->
+<div class="casino-lobby-background">
+
+    <img
+        class="casino-bg-image"
+        src="{% static 'slots/images/dv-casino-banner.png' %}"
+        alt="DV Casino"
+    >
+
+    <div class="casino-overlay">
+
+        <div class="badges">
+            <span>100% RTP</span>
+            <span>Originals</span>
+            <span>Provably Fair</span>
+        </div>
+
+        <!-- GAME GRID -->
+        <div class="container">
+            <h2 class="section-title">Originals</h2>
+
+            <div class="game-grid">
+
+                <a href="{% url 'game_page' 'index' %}" class="game-card playable">
+                    <div class="game-img">🎰</div>
+                    <div class="game-info">
+                        <h3>Hobby Slots</h3>
+                        <p>Original • 95% RTP</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'game_page' 'dice' %}" class="game-card playable">
+                    <div class="game-img">🎲</div>
+                    <div class="game-info">
+                        <h3>Dice</h3>
+                        <p>Original • 99% RTP</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'game_page' 'blackjack' %}" class="game-card playable">
+                    <div class="game-img">🃏</div>
+                    <div class="game-info">
+                        <h3>Blackjack</h3>
+                        <p>Original • 99.5% RTP</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'game_page' 'plinko' %}" class="game-card playable">
+                    <div class="game-img">🟣</div>
+                    <div class="game-info">
+                        <h3>Plinko</h3>
+                        <p>Original • 99% RTP</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'game_page' 'crash' %}" class="game-card playable">
+                    <div class="game-img">📉</div>
+                    <div class="game-info">
+                        <h3>Crash</h3>
+                        <p>Original • 99% RTP</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'game_page' 'mines' %}" class="game-card playable">
+                    <div class="game-img">💣</div>
+                    <div class="game-info">
+                        <h3>Mines</h3>
+                        <p>Original • 99% RTP</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'game_page' 'limbo' %}" class="game-card playable">
+                    <div class="game-img">🚀</div>
+                    <div class="game-info">
+                        <h3>Limbo</h3>
+                        <p>Original • 99% RTP</p>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

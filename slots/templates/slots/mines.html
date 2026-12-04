@@ -1,0 +1,244 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link
+    rel="icon"
+    type="image/png"
+    href="{% static 'slots/images/dv-casino-logo.png' %}"
+  >
+  <link
+    rel="apple-touch-icon"
+    href="{% static 'slots/images/dv-casino-logo.png' %}"
+  >
+  <meta charset="UTF-8">
+  <title>DV CASINO - Mines</title>
+  <link rel="stylesheet" href="{% static 'slots/style.css' %}">
+  <style>
+    body { margin: 0; background: #0f0f17; color: white; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+    .mines-container { max-width: 500px; width: 100%; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; margin-top: 20px; }
+
+    .board {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+      background: #15151f; padding: 16px; border-radius: 16px; border: 1px solid #2a2a3a;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .tile {
+      aspect-ratio: 1; background: #1a1a26; border: 2px solid #333; border-radius: 10px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 32px;
+      transition: all 0.2s; box-shadow: 0 4px 0 #111;
+    }
+    .tile:hover { background: #2a2a3a; transform: translateY(-2px); box-shadow: 0 6px 0 #111; }
+    .tile:active { transform: translateY(2px); box-shadow: 0 2px 0 #111; }
+    .tile.pending { opacity:.58; cursor:wait; transform:scale(.96); }
+    .tile.gem { animation:gemPop .28s ease-out; }
+    @keyframes gemPop { 0%{transform:scale(.7)} 75%{transform:scale(1.12)} 100%{transform:scale(1)} }
+    .board { background:linear-gradient(145deg,#211f36,#12121d); border-color:#3a3658; }
+    .tile { background:linear-gradient(145deg,#29283d,#191927); border-color:#3b3854; box-shadow:0 4px 0 #0b0b12,inset 0 1px rgba(255,255,255,.04); }
+    .tile:hover { background:linear-gradient(145deg,#393653,#25243a); border-color:#8c76d5; }
+
+    .tile.revealed { background: #0a0a12; border-color: #2a2a3a; box-shadow: none; cursor: default; pointer-events: none; }
+    .tile.gem { background: rgba(74, 222, 128, 0.1); border-color: #4ade80; color: #4ade80; }
+    .tile.bomb { background: rgba(248, 113, 113, 0.1); border-color: #f87171; color: #f87171; animation: explode 0.3s ease-out; }
+    @keyframes explode { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+    .controls { background: #15151f; padding: 20px; border-radius: 16px; border: 1px solid #2a2a3a; display: flex; flex-direction: column; gap: 15px; }
+    .row { display: flex; gap: 15px; }
+    .input-group { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .input-group label { font-size: 12px; color: #888; font-weight: bold; text-transform: uppercase; }
+    .input-group input, .input-group select {
+      background: #111; border: 1px solid #333; color: white; padding: 12px; border-radius: 8px;
+      font-size: 16px; font-weight: bold; outline: none; width: 100%; box-sizing: border-box;
+    }
+    .action-btn { width: 100%; padding: 16px; font-size: 18px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; }
+    .btn-primary { background: #ffcc00; color: #000; }
+    .btn-danger { background: #f87171; color: #000; }
+    .btn-success { background: #4ade80; color: #000; }
+    @media (max-width:420px) {
+      .mines-container { padding:12px; }
+      .board { gap:6px; padding:10px; }
+      .tile { font-size:26px; border-radius:8px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar" style="width: 100%;">
+    <a href="{% url 'lobby' %}" class="logo">◤DV CASINO</a>
+    <div class="user-info"><span class="balance">💰 <span id="balance">{{ balance }}</span></span></div>
+  </nav>
+
+  <div class="mines-container">
+    <div class="board" id="board"></div>
+
+    <div class="controls">
+      <div class="row">
+        <div class="input-group">
+          <label>Bet Amount</label>
+          <input type="number" id="bet" value="10" min="1">
+        </div>
+        <div class="input-group">
+          <label>Mines</label>
+          <select id="mines-count">
+            <option value="1">1 (Easy)</option>
+            <option value="3">3</option>
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="24">24 (Insane)</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="start-btn" class="action-btn btn-primary">Start Game</button>
+      <button id="cashout-btn" class="action-btn btn-success" style="display: none;">Cash Out (0.00x)</button>
+      <div id="message" style="text-align: center; font-weight: bold; font-size: 16px; margin-top: 10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    function getCookie(n) {
+      const m = document.cookie.match('(^|;)\\s*' + n + '\\s*=\\s*([^;]+)');
+      return m ? m.pop() : '';
+    }
+    function formatMoney(n) {
+      return parseFloat(n).toLocaleString('en-US');
+    }
+
+    let gameActive = false;
+    let currentBet = 0;
+    let minesCount = 1;
+    let gemsFound = 0;
+    let currentMultiplier = 0;
+    const pendingTiles = new Set();
+
+    function initBoard() {
+      const board = $('board');
+      board.innerHTML = '';
+      for (let i = 0; i < 25; i++) {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.dataset.index = i;
+        tile.onclick = () => clickTile(tile, i);
+        board.appendChild(tile);
+      }
+    }
+    initBoard();
+
+    $('start-btn').onclick = () => {
+      document.querySelectorAll('.tile').forEach(t => {
+        t.className = 'tile';
+        t.textContent = '';
+        t.style.pointerEvents = '';
+      });
+
+      currentBet = parseInt($('bet').value);
+      minesCount = parseInt($('mines-count').value);
+      gemsFound = 0;
+      currentMultiplier = 0;
+      gameActive = true;
+
+      $('start-btn').style.display = 'none';
+      $('mines-count').disabled = true;
+      $('bet').disabled = true;
+      $('cashout-btn').style.display = 'block';
+      $('cashout-btn').textContent = 'Cash Out (0.00x)';
+      $('cashout-btn').className = 'action-btn btn-primary';
+      $('message').textContent = 'Pick a tile!';
+      $('message').style.color = '#888';
+    };
+
+    async function clickTile(tile, index) {
+      if (!gameActive || tile.classList.contains('revealed') || pendingTiles.has(index)) return;
+
+      pendingTiles.add(index);
+      tile.classList.add('pending');
+      tile.style.pointerEvents = 'none';
+
+      try {
+        const res = await fetch('/api/mines/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({
+            bet: currentBet,
+            mines: minesCount,
+            tile_index: index
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || 'Request failed');
+
+        if (data.hit_mine) {
+          tile.className = 'tile revealed bomb';
+          tile.textContent = '💣';
+          $('message').textContent = 'BOOM! You hit a mine.';
+          $('message').style.color = '#f87171';
+          endGame();
+        } else {
+          tile.className = 'tile revealed gem';
+          tile.textContent = '💎';
+          gemsFound++;
+          currentMultiplier = data.multiplier;
+
+          $('cashout-btn').textContent = `Cash Out (${currentMultiplier.toFixed(2)}x)`;
+          $('cashout-btn').className = 'action-btn btn-success';
+
+          $('message').textContent = `Found a gem! Win: ${formatMoney(currentBet * currentMultiplier)}`;
+          $('message').style.color = '#4ade80';
+
+          if (gemsFound === 25 - minesCount) await cashout();
+        }
+      } catch (e) {
+        tile.classList.remove('pending');
+        tile.style.pointerEvents = '';
+        alert(e.message);
+      } finally {
+        pendingTiles.delete(index);
+        tile.classList.remove('pending');
+      }
+    }
+
+    $('cashout-btn').onclick = cashout;
+
+    async function cashout() {
+      if (!gameActive || gemsFound === 0) return;
+
+      try {
+        const res = await fetch('/api/mines-cashout/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({
+            bet: currentBet,
+            multiplier: currentMultiplier
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || 'Cashout failed');
+
+        $('balance').textContent = formatMoney(data.balance);
+        $('message').textContent = `Cashed out! +${formatMoney(data.win)}`;
+        $('message').style.color = '#4ade80';
+        endGame();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    function endGame() {
+      gameActive = false;
+      $('start-btn').style.display = 'block';
+      $('mines-count').disabled = false;
+      $('bet').disabled = false;
+      $('cashout-btn').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

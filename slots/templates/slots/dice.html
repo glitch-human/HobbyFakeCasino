@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link
+    rel="icon"
+    type="image/png"
+    href="{% static 'slots/images/dv-casino-logo.png' %}"
+  >
+  <link
+    rel="apple-touch-icon"
+    href="{% static 'slots/images/dv-casino-logo.png' %}"
+  >
+  <meta charset="UTF-8"><title>Dice</title><link rel="stylesheet" href="{% static 'slots/style.css' %}">
+</head>
+<body class="game-body">
+  <nav class="topbar">
+    <a href="{% url 'lobby' %}" class="logo">◤DV CASINO</a>
+    <div class="user-info"><span class="balance">💰 <span id="balance">{{ balance }}</span></span></div>
+  </nav>
+  <div class="game-container">
+    <div class="game-panel">
+      <h1 style="text-align: center;">🎲 Dice</h1>
+      <div class="dice-result" id="roll-display">50.00</div>
+      <div class="dice-slider-container">
+        <input type="range" id="target" min="2" max="98" value="50" class="dice-slider">
+        <div class="dice-labels"><span>2</span><span id="target-display">50</span><span>98</span></div>
+      </div>
+      <div class="dice-controls">
+        <button id="btn-under" class="toggle-btn active">Roll Under</button>
+        <button id="btn-over" class="toggle-btn">Roll Over</button>
+      </div>
+      <div class="bet-controls">
+        <input type="number" id="bet" value="10" min="1">
+        <button id="roll-btn" class="action-btn">Roll</button>
+      </div>
+      <div id="message" class="message"></div>
+    </div>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    let choice = 'under';
+    function getCookie(n) { const m = document.cookie.match('(^|;)\\s*' + n + '\\s*=\\s*([^;]+)'); return m ? m.pop() : ''; }
+    $('target').oninput = e => $('target-display').textContent = e.target.value;
+    $('btn-under').onclick = () => { choice = 'under'; $('btn-under').classList.add('active'); $('btn-over').classList.remove('active'); };
+    $('btn-over').onclick = () => { choice = 'over'; $('btn-over').classList.add('active'); $('btn-under').classList.remove('active'); };
+    $('roll-btn').onclick = async () => {
+      const bet = parseInt($('bet').value), target = parseInt($('target').value);
+      $('roll-btn').disabled = true; $('message').textContent = '';
+      try {
+        const res = await fetch('/api/dice/', { method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({ bet, target, choice }) });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        $('roll-display').textContent = data.roll.toFixed(2); $('balance').textContent = data.balance;
+        if (data.win > 0) { $('message').textContent = `WIN +${data.win}`; $('message').className = 'message win'; $('roll-display').style.color = '#4ade80'; }
+        else { $('message').textContent = `Lost`; $('message').className = 'message lose'; $('roll-display').style.color = '#f87171'; }
+      } catch (e) { alert(e.message); }
+      $('roll-btn').disabled = false;
+    };
+  </script>
+</body>
+</html>
